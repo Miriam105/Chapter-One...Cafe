@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalog Complet | One Chapter...Café</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Alice&family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body class="theme-cottagecore">
+
+    <header>
+        <nav class="container">
+            <div class="logo">One Chapter<span>...Café</span></div>
+            <ul>
+                <li><a href="index.html">Acasă</a></li>
+                <li><a href="librarie.html">Librărie</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container library-layout">
+        <!-- Sidebar-ul de mai sus vine aici -->
+        
+        <main class="main-content">
+            <div class="search-container">
+                <input type="text" id="catalogSearch" placeholder="Caută titlu, autor sau gen...">
+            </div>
+
+            <h2 class="section-title">Catalog Complet</h2>
+            <div class="grid book-grid" id="allBooksGrid">
+                <!-- Aici pui toate cărțile tale cu imagini de copertă -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Scriptul de filtrare și căutare rămâne același, 
+         asigură-te doar că atributul data-filter corespunde cu cel din link-uri -->
+</body>
+</html>

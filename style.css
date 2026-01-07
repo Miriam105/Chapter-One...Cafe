@@ -1,0 +1,514 @@
+/* --- PALETA DE CULORI (Forest & Coffee) --- */
+:root {
+    --forest-bg: #1a2f23;       /* Verde foarte închis (Background) */
+    --forest-panel: #243b2f;    /* Verde panouri (Sidebars/Header) */
+    --card-bg: #2C4030;         /* Verde deschis (Carduri Cărți) */
+    
+    --gold-accent: #D4AF37;     /* Auriu (Accente, Rating) */
+    --wood-accent: #8D6E63;     /* Maro (Butoane secundare) */
+    --cream-text: #E0D8C0;      /* Text crem (Citibil pe verde) */
+    --danger-red: #c0392b;      /* Roșu (Reduceri/Ștergere) */
+    
+    --shadow: 0 4px 15px rgba(0,0,0,0.5);
+}
+
+/* --- RESETĂRI GENERALE --- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background-color: var(--forest-bg);
+    color: var(--cream-text);
+    line-height: 1.6;
+    overflow-x: hidden; /* Previne scroll orizontal nedorit */
+}
+
+a { text-decoration: none; color: inherit; transition: 0.3s; }
+ul { list-style: none; }
+button { cursor: pointer; font-family: inherit; }
+
+/* --- HEADER --- */
+.forest-header {
+    background-color: var(--forest-bg);
+    padding: 15px 0;
+    border-bottom: 2px solid var(--gold-accent);
+    position: relative;
+    z-index: 100;
+}
+
+.container {
+    width: 92%;
+    max-width: 1250px;
+    margin: 0 auto;
+}
+
+.header-grid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.main-logo { height: 65px; }
+
+/* Search Bar */
+.search-container {
+    flex: 1;
+    max-width: 500px;
+    display: flex;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--gold-accent);
+    border-radius: 4px;
+}
+.search-container input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 10px;
+    color: var(--cream-text);
+    outline: none;
+}
+.search-container button {
+    background-color: var(--gold-accent);
+    color: var(--forest-bg);
+    border: none;
+    width: 45px;
+    font-size: 1.1rem;
+}
+
+/* Header Icons (Inimă, Coș) */
+.header-actions .icon-link {
+    color: var(--gold-accent);
+    margin-left: 20px;
+    font-size: 1.1rem;
+    position: relative;
+}
+.header-actions .icon-link:hover { color: white; }
+
+/* --- NAVIGAȚIE --- */
+.forest-nav {
+    background-color: var(--forest-panel);
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.nav-flex {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.filter-toggle-btn {
+    background: transparent;
+    border: 1px solid var(--gold-accent);
+    color: var(--gold-accent);
+    padding: 8px 15px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.filter-toggle-btn:hover { background: var(--gold-accent); color: var(--forest-bg); }
+
+.nav-links { display: flex; gap: 20px; }
+.nav-links a { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: var(--cream-text); position: relative; }
+.nav-links a::after {
+    content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 1px; background: var(--gold-accent); transition: 0.3s;
+}
+.nav-links a:hover { color: var(--gold-accent); }
+.nav-links a:hover::after { width: 100%; }
+
+/* --- SIDEBAR STÂNGA (CATEGORII) --- */
+.sidebar-forest {
+    position: fixed;
+    top: 0;
+    left: -320px; /* Ascuns complet în stânga */
+    width: 300px;
+    height: 100%;
+    background-color: var(--forest-panel);
+    padding: 25px;
+    border-right: 2px solid var(--gold-accent);
+    box-shadow: 5px 0 20px rgba(0,0,0,0.7);
+    z-index: 1001; /* Peste conținut */
+    transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-y: auto;
+}
+
+.sidebar-forest.active { left: 0; }
+
+.sidebar-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 25px; border-bottom: 1px solid var(--gold-accent); padding-bottom: 10px;
+}
+.sidebar-header h3 { color: var(--gold-accent); font-family: 'Times New Roman', serif; letter-spacing: 1px; }
+
+.close-btn {
+    background: none; border: none; color: var(--gold-accent); font-size: 1.5rem; cursor: pointer; transition: 0.3s;
+}
+.close-btn:hover { color: white; transform: rotate(90deg); }
+
+.category-list li { margin-bottom: 10px; }
+.category-list a {
+    display: block; padding: 10px; border-radius: 4px; color: var(--cream-text); border-left: 2px solid transparent;
+}
+.category-list a:hover, .active-cat {
+    background-color: rgba(212, 175, 55, 0.1); border-left-color: var(--gold-accent); color: var(--gold-accent);
+}
+
+/* --- CONȚINUT PRINCIPAL --- */
+.main-layout {
+    min-height: 600px;
+    padding: 40px 0;
+}
+
+.section-header { margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; }
+.section-header h2 { font-size: 2.2rem; color: white; letter-spacing: 1px; font-weight: normal; }
+
+.books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 30px;
+}
+
+/* --- BOOK CARD (Verde integrat) --- */
+.book-card {
+    background-color: var(--card-bg); /* Verde mai deschis */
+    border: 1px solid rgba(212, 175, 55, 0.1);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: 0.3s;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.book-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    border-color: var(--gold-accent);
+}
+
+.book-img {
+    height: 320px;
+    overflow: hidden;
+    position: relative;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+.book-img img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+.book-card:hover .book-img img { transform: scale(1.05); opacity: 0.9; }
+
+/* Badges */
+.badge {
+    position: absolute; top: 10px; right: 10px;
+    background-color: var(--danger-red); color: white;
+    padding: 4px 8px; font-size: 0.8rem; font-weight: bold; border-radius: 3px; z-index: 2;
+}
+.badge.hot { background-color: var(--gold-accent); color: var(--forest-bg); }
+
+/* Buton Favorit pe Card */
+.fav-btn-card {
+    position: absolute; top: 10px; left: 10px;
+    background: rgba(0,0,0,0.6); color: white; border: none;
+    width: 30px; height: 30px; border-radius: 50%;
+    cursor: pointer; z-index: 2; display: flex; align-items: center; justify-content: center;
+    transition: 0.3s;
+}
+.fav-btn-card:hover { background: var(--danger-red); transform: scale(1.1); }
+
+.book-info { padding: 15px; display: flex; flex-direction: column; flex-grow: 1; }
+
+.book-info h3 { margin-bottom: 5px; font-size: 1.15rem; line-height: 1.3; min-height: 50px; }
+.book-info h3 a { color: #fff; }
+.book-info h3 a:hover { color: var(--gold-accent); }
+
+.author { color: #aebdb2; font-size: 0.95rem; font-style: italic; margin-bottom: 10px; flex-grow: 1; }
+
+.price-row { margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+.old-price { text-decoration: line-through; color: #888; font-size: 0.9rem; }
+.current-price { color: var(--gold-accent); font-weight: bold; font-size: 1.3rem; }
+
+.add-to-cart-btn {
+    width: 100%;
+    background-color: rgba(255,255,255,0.05);
+    color: var(--cream-text);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 12px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    transition: 0.3s;
+}
+.add-to-cart-btn:hover {
+    background-color: var(--gold-accent);
+    color: var(--forest-bg);
+}
+
+/* --- SIDEBARS DREAPTA (COȘ & FAVORITE) --- */
+.cart-sidebar {
+    position: fixed; top: 0; right: -400px; width: 350px; height: 100%;
+    background-color: var(--forest-panel);
+    box-shadow: -5px 0 20px rgba(0,0,0,0.8);
+    transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1002; /* Peste cel de categorii */
+    display: flex; flex-direction: column;
+    border-left: 2px solid var(--gold-accent);
+}
+.cart-sidebar.active { right: 0; }
+
+.cart-header { padding: 20px; border-bottom: 1px solid var(--gold-accent); display: flex; justify-content: space-between; align-items: center; }
+.cart-header h2 { font-size: 1.4rem; color: var(--gold-accent); }
+
+.cart-items { flex: 1; overflow-y: auto; padding: 20px; }
+.cart-item { display: flex; gap: 15px; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.cart-item img { width: 60px; height: 90px; object-fit: cover; border-radius: 3px; }
+.cart-item-info { flex: 1; }
+.cart-item-info h4 { font-size: 1rem; margin-bottom: 5px; line-height: 1.2; }
+.cart-item-price { color: var(--gold-accent); font-weight: bold; }
+
+.action-btn-small { background: none; border: none; font-size: 0.85rem; cursor: pointer; margin-top: 5px; opacity: 0.8; transition: 0.3s; }
+.action-btn-small:hover { opacity: 1; }
+
+.cart-footer { padding: 25px; border-top: 1px solid var(--gold-accent); background: rgba(0,0,0,0.2); }
+.total-row { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: bold; margin-bottom: 20px; color: white; }
+.checkout-btn { width: 100%; background: var(--gold-accent); border: none; padding: 15px; font-weight: bold; color: var(--forest-bg); letter-spacing: 1px; transition: 0.3s; }
+.checkout-btn:hover { background: white; }
+
+/* OVERLAY (Fundal Negru) */
+.overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(2px);
+    z-index: 1000; display: none; opacity: 0; transition: opacity 0.3s;
+}
+.overlay.active { display: block; opacity: 1; }
+
+/* Responsive */
+@media (max-width: 900px) {
+    .nav-links, .mobile-hide { display: none; }
+    .cart-sidebar { width: 300px; }
+}
+@media (max-width: 600px) {
+    .books-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; }
+    .header-grid { flex-wrap: wrap; }
+    .search-container { order: 3; width: 100%; margin-top: 10px; }
+}
+/* =========================================
+   --- STILURI HOMEPAGE (ADĂUGATE) ---
+   Se folosesc variabilele din Librărie 
+   pentru consistență (Forest theme)
+   ========================================= */
+
+/* --- HERO SECTION --- */
+.hero {
+    height: 85vh;
+    background-image: url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=1920&auto=format&fit=crop'); /* Imagine atmosferică */
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 40px;
+}
+
+.hero-overlay {
+    background: rgba(26, 47, 35, 0.75); /* Overlay Verde închis transparent */
+    padding: 40px;
+    text-align: center;
+    border: 1px solid var(--gold-accent);
+    max-width: 800px;
+    width: 90%;
+    backdrop-filter: blur(3px);
+}
+
+.hero-content h1 {
+    font-family: 'Times New Roman', serif;
+    font-size: 3rem;
+    color: var(--gold-accent);
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+}
+
+.hero-content p {
+    font-size: 1.2rem;
+    color: var(--cream-text);
+    margin-bottom: 30px;
+}
+
+.hero-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+/* --- BUTOANE HOMEPAGE --- */
+.btn {
+    display: inline-block;
+    padding: 12px 30px;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: bold;
+    transition: 0.3s;
+    border-radius: 4px;
+}
+
+.btn-primary {
+    background-color: var(--gold-accent);
+    color: var(--forest-bg);
+    border: 1px solid var(--gold-accent);
+}
+
+.btn-primary:hover {
+    background-color: white;
+    border-color: white;
+}
+
+.btn-outline {
+    background-color: transparent;
+    color: var(--gold-accent);
+    border: 1px solid var(--gold-accent);
+}
+
+.btn-outline:hover {
+    background-color: var(--gold-accent);
+    color: var(--forest-bg);
+}
+
+/* --- MENIU CAFENEA (GRID) --- */
+.section-subtitle {
+    text-align: center;
+    color: #aebdb2;
+    margin-top: -20px;
+    margin-bottom: 40px;
+    font-style: italic;
+}
+
+.section-title {
+    text-align: center;
+    color: var(--gold-accent);
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    font-family: 'Times New Roman', serif;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    padding-bottom: 40px;
+}
+
+/* Card Meniu Cafenea (Stil similar cu librăria) */
+.menu-grid .card {
+    background-color: var(--card-bg); /* Același verde ca la cărți */
+    padding: 30px;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 6px;
+    transition: 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+
+.menu-grid .card:hover {
+    transform: translateY(-5px);
+    border-color: var(--gold-accent);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+}
+
+/* Linie decorativă stânga card */
+.menu-grid .card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 4px;
+    background-color: var(--gold-accent);
+}
+
+.menu-grid .card h3 {
+    color: #fff;
+    font-family: 'Times New Roman', serif;
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+}
+
+.menu-grid .card p {
+    color: #aebdb2; /* Text gri-verzui deschis */
+    font-size: 0.95rem;
+    margin-bottom: 15px;
+}
+
+.menu-grid .card .price {
+    display: block;
+    font-size: 1.2rem;
+    color: var(--gold-accent);
+    font-weight: bold;
+    text-align: right;
+}
+
+/* --- BOOK TEASER (Secțiunea "Descoperă") --- */
+.book-teaser {
+    background-color: var(--forest-panel); /* Background panou */
+    padding: 60px 0;
+    margin-top: 40px;
+    border-top: 2px solid var(--gold-accent);
+    text-align: center;
+}
+
+.teaser-content h2 {
+    color: var(--cream-text);
+    font-size: 2.2rem;
+    margin-bottom: 15px;
+}
+
+.teaser-content p {
+    color: #aebdb2;
+    margin-bottom: 30px;
+    font-size: 1.1rem;
+}
+
+/* --- FOOTER HOMEPAGE --- */
+footer {
+    background-color: #111e16; /* Mai închis decât forest-bg */
+    border-top: 1px solid rgba(212, 175, 55, 0.3);
+    padding: 60px 0 20px;
+    margin-top: 50px;
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 40px;
+    margin-bottom: 40px;
+}
+
+.footer-col h3, .footer-col h4 {
+    color: var(--gold-accent);
+    margin-bottom: 20px;
+    font-family: 'Times New Roman', serif;
+    font-size: 1.3rem;
+}
+
+.footer-col p {
+    color: #aebdb2;
+    margin-bottom: 10px;
+}
+
+.footer-bottom {
+    text-align: center;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    color: #666;
+    font-size: 0.9rem;
+}
+
+/* Adaptare responsive Homepage */
+@media (max-width: 768px) {
+    .hero-content h1 { font-size: 2rem; }
+    .hero { height: 70vh; }
+}

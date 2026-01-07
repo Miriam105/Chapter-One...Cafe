@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalog - One Chapter Cafe</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+    <header class="forest-header">
+        <div class="container header-grid">
+            <div class="brand-area">
+                <a href="librarie.html">
+                    <img src="images/logo.png" alt="Logo One Chapter" class="main-logo" onerror="this.style.display='none'">
+                </a>
+            </div>
+            
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Caută titlul sau autorul..." onkeyup="cautaCarte(this.value)">
+                <button><i class="fas fa-search"></i></button>
+            </div>
+
+            <div class="header-actions">
+                <a href="#" class="icon-link" onclick="toggleFav()">
+                    <i class="far fa-heart"></i> <span class="mobile-hide">Favorite</span>
+                </a>
+                <a href="#" class="icon-link" onclick="toggleCart()">
+                    <i class="fas fa-shopping-basket"></i> <span class="mobile-hide">Coș (<span id="cartCount">0</span>)</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <nav class="forest-nav">
+        <div class="container nav-flex">
+            <button class="filter-toggle-btn" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i> Cărți & Categorii
+            </button>
+
+            <ul class="nav-links">
+                <li><a href="#" onclick="schimbaRaft('cele_mai_citite')">Cele mai citite</a></li>
+                <li><a href="#" onclick="schimbaRaft('oferte_sezon')">Oferte de Sezon</a></li>
+                <li><a href="#" onclick="schimbaRaft('noutati')">Noutăți</a></li>
+                <li><a href="#" onclick="schimbaRaft('precomanda')">Precomandă</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="main-layout container">
+        
+        <aside class="sidebar-forest" id="sidebarForest">
+            <div class="sidebar-header">
+                <h3>Rafturi Virtuale</h3>
+                <button class="close-btn" onclick="toggleSidebar()">×</button>
+            </div>
+
+            <ul class="category-list">
+                <li><a href="#" onclick="schimbaRaft('recomandari')" class="active-cat">★ Recomandările Librarului</a></li>
+                <li><a href="#" onclick="schimbaRaft('toate')">Toate cărțile</a></li>
+                
+                <li><a href="#" onclick="schimbaRaft('Copii')">Cărți pentru Copii</a></li>
+                <li><a href="#" onclick="schimbaRaft('Clasici')">Clasici & Literatură</a></li>
+                <li><a href="#" onclick="schimbaRaft('Mister')">Mister & Thriller</a></li>
+                <li><a href="#" onclick="schimbaRaft('Istoric')">Ficțiune Istorică</a></li>
+                <li><a href="#" onclick="schimbaRaft('Fantasy')">Sci-Fi & Fantasy</a></li>
+                <li><a href="#" onclick="schimbaRaft('Romance')">Romance</a></li>
+                <li><a href="#" onclick="schimbaRaft('Horror')">Horror</a></li>
+                <li><a href="#" onclick="schimbaRaft('Arta')">Artă & Arhitectură</a></li>
+                <li><a href="#" onclick="schimbaRaft('Natura')">Grădinărit & Natură</a></li>
+            </ul>
+        </aside>
+
+        <main class="books-area">
+            <div class="section-header">
+                <h2 id="titlu-sectiune">Recomandările Librarului</h2>
+                <p id="descriere-sectiune" style="color: #aebdb2; font-style: italic; margin-top:5px;">O selecție specială pentru tine.</p>
+            </div>
+
+            <div class="books-grid" id="books-container">
+                <p style="color: var(--cream-text); text-align: center; width: 100%; padding: 40px;">
+                    Se aduc cărțile din bibliotecă... <i class="fas fa-spinner fa-spin"></i>
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2>Coșul Tău</h2>
+            <button class="close-btn" onclick="toggleCart()">×</button>
+        </div>
+        <div class="cart-items" id="cartItemsContainer"></div>
+        <div class="cart-footer">
+            <div class="total-row"><span>Total:</span> <span id="cartTotal">0.00 Lei</span></div>
+            <button class="checkout-btn">Finalizează Comanda</button>
+        </div>
+    </div>
+
+    <div class="cart-sidebar" id="favSidebar">
+        <div class="cart-header">
+            <h2>Favorite <i class="fas fa-heart" style="color:#c0392b;"></i></h2>
+            <button class="close-btn" onclick="toggleFav()">×</button>
+        </div>
+        <div class="cart-items" id="favItemsContainer"></div>
+        <div class="cart-footer">
+            <button class="checkout-btn" onclick="toggleFav()">Continuă Cumpărăturile</button>
+        </div>
+    </div>
+    
+    <div class="overlay" id="overlay"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+</body>
+</html>

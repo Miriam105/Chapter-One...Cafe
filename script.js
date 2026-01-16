@@ -1,155 +1,218 @@
-// --- 1. CONFIGURARE SUPABASE ---
+// ==========================================
+// 1. CONFIGURARE SUPABASE
+// ==========================================
 const supabaseUrl = 'https://ivhiwwshjuqwfuuuzbdi.supabase.co';
 const supabaseKey = 'sb_publishable_uTBDM2jum3UsDDahYAKEjQ_2Es4Jnwb';
 
-// Inițializare Client
 let clientSupabase;
 if (window.supabase) {
     clientSupabase = window.supabase.createClient(supabaseUrl, supabaseKey);
 } else {
-    console.error("Supabase Library not loaded!");
+    console.error("CRITIC: Librăria Supabase nu a fost încărcată! Verifică HTML-ul.");
 }
 
-// --- 2. STATE (Coș & Favorite) ---
+// ==========================================
+// 2. STATE (Memorie locală Coș & Favorite)
+// ==========================================
 let cart = JSON.parse(localStorage.getItem('myCart')) || [];
 let favorites = JSON.parse(localStorage.getItem('myFav')) || [];
 
-// --- 3. FUNCȚII UI (Sidebars) ---
-
-// Deschide Sidebar Categorii (Stânga)
-function toggleSidebar() {
-    closeAllMenus(); // Închide altele
-    const sidebar = document.getElementById('sidebarForest');
-    const overlay = document.getElementById('overlay');
-    
-    if (sidebar) sidebar.classList.add('active');
-    if (overlay) overlay.classList.add('active');
-}
-
-// Deschide Coș (Dreapta)
-function toggleCart() {
-    const cartSidebar = document.getElementById('cartSidebar');
-    if (cartSidebar.classList.contains('active')) {
-        closeAllMenus();
-    } else {
-        closeAllMenus();
-        cartSidebar.classList.add('active');
-        document.getElementById('overlay').classList.add('active');
-    }
-}
-
-// Deschide Favorite (Dreapta)
-function toggleFav() {
-    const favSidebar = document.getElementById('favSidebar');
-    if (favSidebar.classList.contains('active')) {
-        closeAllMenus();
-    } else {
-        closeAllMenus();
-        favSidebar.classList.add('active');
-        document.getElementById('overlay').classList.add('active');
-        updateFavUI(); 
-    }
-}
-
-// Închide TOT
-function closeAllMenus() {
-    const sb = document.getElementById('sidebarForest');
-    const c = document.getElementById('cartSidebar');
-    const f = document.getElementById('favSidebar');
-    const o = document.getElementById('overlay');
-
-    if(sb) sb.classList.remove('active');
-    if(c) c.classList.remove('active');
-    if(f) f.classList.remove('active');
-    if(o) o.classList.remove('active');
-}
-
-// Event Listener pentru click pe fundal (Overlay)
+// ==========================================
+// 3. INITIALIZARE (Se execută la încărcarea paginii)
+// ==========================================
 document.addEventListener('DOMContentLoaded', () => {
-    const overlay = document.getElementById('overlay');
-    if(overlay) {
-        overlay.addEventListener('click', closeAllMenus);
-    }
-    // Inițializare UI
+    // 1. Actualizăm interfața coșului și a favoritelor
     updateCartUI();
     updateFavUI();
     
-    // Dacă suntem pe pagina principală (avem container de cărți), încărcăm recomandările
+    // 2. Ascultăm click-ul pe fundalul negru (Overlay) pentru a închide meniurile
+    const overlay = document.getElementById('overlay');
+    if(overlay) overlay.addEventListener('click', closeAllMenus);
+
+    // 3. Dacă suntem pe pagina Librărie (există containerul de cărți), încărcăm recomandările
     if(document.getElementById('books-container')) {
         schimbaRaft('recomandari');
     }
 });
 
-// --- 4. LOGICA CART & FAVORITE ---
+// ==========================================
+// 4. FUNCȚII UI (Sidebars & Modal)
+// ==========================================
 
-// Adaugă în Coș
+// Deschide Sidebar Categorii
+function toggleSidebar() {
+    closeAllMenus();
+    const sb = document.getElementById('sidebarForest');
+    if(sb) sb.classList.add('active');
+    activateOverlay();
+}
+
+// Deschide Coș
+function toggleCart() {
+    const sb = document.getElementById('cartSidebar');
+    // Dacă e deja deschis, îl închidem. Dacă nu, îl deschidem.
+    if(sb.classList.contains('active')) {
+        closeAllMenus();
+    } else {
+        closeAllMenus();
+        sb.classList.add('active');
+        activateOverlay();
+    }
+}
+
+// Deschide Favorite
+function toggleFav() {
+    const sb = document.getElementById('favSidebar');
+    if(sb.classList.contains('active')) {
+        closeAllMenus();
+    } else {
+        closeAllMenus();
+        sb.classList.add('active');
+        activateOverlay();
+        updateFavUI();
+    }
+}
+
+// Deschide/Închide Fereastra de Filtre (Pop-up)
+function toggleFilterModal() {
+    const modal = document.getElementById('filterModal');
+    const overlay = document.getElementById('filter-modal-overlay'); // Dacă ai overlay separat sau folosești clasa pe modal
+    
+    if(modal.classList.contains('active')) {
+        modal.classList.remove('active');
+    } else {
+        closeAllMenus(); // Închidem alte meniuri laterale
+        modal.classList.add('active');
+    }
+}
+
+// Funcție ajutătoare pentru Overlay
+function activateOverlay() {
+    const ov = document.getElementById('overlay');
+    if(ov) ov.classList.add('active');
+}
+
+// Închide toate meniurile deschise
+function closeAllMenus() {
+    document.querySelectorAll('.sidebar-forest, .cart-sidebar, .overlay, .filter-modal-overlay').forEach(el => {
+        if(el) el.classList.remove('active');
+    });
+}
+
+// Resetare Filtre din Modal
+function resetFiltre() {
+    document.getElementById('priceRange').value = 150;
+    document.getElementById('priceValue').innerText = "150 Lei";
+    document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+}
+
+// ==========================================
+// 5. LOGICA CART & FAVORITE
+// ==========================================
+
 function adaugaInCos(id, titlu, pret, imagine) {
     cart.push({ id, titlu, pret, imagine });
     updateCartUI();
-    toggleCart(); // Deschide coșul să vadă userul
+    toggleCart(); // Deschide coșul să vadă utilizatorul că s-a adăugat
 }
 
-// Șterge din Coș
 function scoateDinCos(index) {
     cart.splice(index, 1);
     updateCartUI();
 }
 
-// Adaugă la Favorite
 function adaugaLaFavorite(id, titlu, pret, imagine) {
-    const exista = favorites.some(item => item.id === id);
-    if (!exista) {
+    // Verificăm dacă există deja
+    if(!favorites.some(item => item.id === id)) {
         favorites.push({ id, titlu, pret, imagine });
-        alert("Adăugat la Favorite! ❤️");
+        alert("Cartea a fost adăugată la Favorite! ❤️");
         updateFavUI();
     } else {
-        alert("Cartea este deja la favorite.");
+        alert("Ai deja această carte la favorite.");
     }
 }
 
-// Șterge din Favorite
 function scoateDinFavorite(index) {
     favorites.splice(index, 1);
     updateFavUI();
 }
 
-// Actualizare UI Coș
+// Actualizare UI Coș (Calculează totaluri și reduceri)
 function updateCartUI() {
+    // Salvăm în memoria browserului
     localStorage.setItem('myCart', JSON.stringify(cart));
+    
+    // Luăm elementele din HTML
     const container = document.getElementById('cartItemsContainer');
-    const totalEl = document.getElementById('cartTotal');
     const badge = document.getElementById('cartCount');
-
+    const subtotalEl = document.getElementById('cartTotal');
+    const shippingEl = document.getElementById('shipping-cost');
+    const discountRow = document.getElementById('discount-row');
+    const discountEl = document.getElementById('discount-amount');
+    const finalTotalEl = document.getElementById('final-total');
+    
+    // Actualizăm numărul de pe iconiță
     if(badge) badge.innerText = cart.length;
+    
+    // Dacă nu suntem pe pagină cu coș, ieșim (evităm erori)
+    if(!container) return; 
 
-    let total = 0;
-    if(container) container.innerHTML = '';
-
-    if (!container) return; // Dacă nu suntem pe o pagină cu coș (ex: eroare)
+    let subtotal = 0;
+    container.innerHTML = '';
 
     if (cart.length === 0) {
-        container.innerHTML = '<p class="empty-msg" style="text-align:center; padding:20px; color:#aaa;">Coșul este gol.</p>';
-        if(totalEl) totalEl.innerText = "0.00 Lei";
+        container.innerHTML = '<p style="text-align:center; padding:20px; color:#aaa;">Coșul este gol.</p>';
+        if(subtotalEl) subtotalEl.innerText = "0.00 Lei";
+        if(finalTotalEl) finalTotalEl.innerText = "0.00 Lei";
         return;
     }
 
+    // Generăm HTML pentru fiecare produs
     cart.forEach((item, index) => {
-        total += parseFloat(item.pret);
+        subtotal += parseFloat(item.pret);
         container.innerHTML += `
             <div class="cart-item">
                 <img src="${item.imagine}" alt="book">
                 <div class="cart-item-info">
                     <h4>${item.titlu}</h4>
                     <span class="cart-item-price">${item.pret} Lei</span>
-                    <button class="action-btn-small" onclick="scoateDinCos(${index})" style="color:#c0392b; display:block;">
-                        <i class="fas fa-trash"></i> Elimină
+                    <button class="action-btn-small" onclick="scoateDinCos(${index})" style="color:#c0392b;">
+                        <i class="fas fa-trash"></i> Șterge
                     </button>
                 </div>
-            </div>
-        `;
+            </div>`;
     });
 
-    if(totalEl) totalEl.innerText = total.toFixed(2) + " Lei";
+    // Calculăm Totalul Final în funcție de Livrare
+    if(subtotalEl) {
+        subtotalEl.innerText = subtotal.toFixed(2) + " Lei";
+        
+        // Verificăm ce buton radio e selectat (dacă există elementele)
+        const radioStore = document.getElementById('delivery-store');
+        const isStorePickup = radioStore ? radioStore.checked : false;
+        
+        const shippingCost = 15;
+        let finalPrice = subtotal;
+
+        if (isStorePickup) {
+            // Ridicare din magazin -> Transport 0, Reducere 10%
+            if(shippingEl) shippingEl.innerText = "0.00 Lei (Gratuit)";
+            let discount = subtotal * 0.10;
+            
+            if(discountRow) discountRow.style.display = "flex";
+            if(discountEl) discountEl.innerText = "-" + discount.toFixed(2) + " Lei";
+            
+            finalPrice = subtotal - discount;
+        } else {
+            // Livrare curier -> Transport 15, Fără reducere
+            if(shippingEl) shippingEl.innerText = shippingCost.toFixed(2) + " Lei";
+            if(discountRow) discountRow.style.display = "none";
+            
+            finalPrice = subtotal + shippingCost;
+        }
+        
+        if(finalTotalEl) finalTotalEl.innerText = finalPrice.toFixed(2) + " Lei";
+    }
 }
 
 // Actualizare UI Favorite
@@ -160,13 +223,12 @@ function updateFavUI() {
 
     container.innerHTML = '';
     if (favorites.length === 0) {
-        container.innerHTML = '<p class="empty-msg" style="text-align:center; padding:20px; color:#aaa;">Nu ai favorite.</p>';
+        container.innerHTML = '<p style="text-align:center; padding:20px; color:#aaa;">Nu ai favorite.</p>';
         return;
     }
 
     favorites.forEach((item, index) => {
         const titluSafe = item.titlu.replace(/'/g, "\\'");
-        
         container.innerHTML += `
             <div class="cart-item">
                 <img src="${item.imagine}" alt="book">
@@ -174,168 +236,189 @@ function updateFavUI() {
                     <h4>${item.titlu}</h4>
                     <span class="cart-item-price">${item.pret} Lei</span>
                     <div style="display:flex; gap:10px; margin-top:5px;">
-                        <button class="action-btn-small" onclick="adaugaInCos(${item.id}, '${titluSafe}', ${item.pret}, '${item.imagine}')" style="color:#4ade80;">
-                            <i class="fas fa-cart-plus"></i> Coș
-                        </button>
-                        <button class="action-btn-small" onclick="scoateDinFavorite(${index})" style="color:#c0392b;">
-                            <i class="fas fa-times"></i>
-                        </button>
+                        <button class="action-btn-small" onclick="adaugaInCos(${item.id}, '${titluSafe}', ${item.pret}, '${item.imagine}')" style="color:#4ade80;"><i class="fas fa-cart-plus"></i></button>
+                        <button class="action-btn-small" onclick="scoateDinFavorite(${index})" style="color:#c0392b;"><i class="fas fa-times"></i></button>
                     </div>
                 </div>
-            </div>
-        `;
+            </div>`;
     });
 }
 
-// --- 5. LOGICA CATALOG (Fetch & Filter) ---
+// ==========================================
+// 6. LOGICA FETCH & FILTER (SUPABASE)
+// ==========================================
 
-// Schimbă Raftul (Butoane Meniu/Sidebar)
+// A. Schimbare Categorie din Meniul Principal
 function schimbaRaft(filtru) {
-    closeAllMenus(); // Închidem sidebarul de categorii
-    
-    const container = document.getElementById('books-container');
+    closeAllMenus();
     const titlu = document.getElementById('titlu-sectiune');
     const desc = document.getElementById('descriere-sectiune');
-
-    if(container) {
-        container.innerHTML = '<p style="color:#D4AF37; text-align:center; width:100%; margin-top:40px;">Răsfoim rafturile... <i class="fas fa-spinner fa-spin"></i></p>';
+    
+    // Actualizăm Titlurile
+    if(titlu) {
+        if(filtru === 'cele_mai_citite') { titlu.innerText = "Cele mai citite"; desc.innerText = "Top rating 5 stele"; }
+        else if(filtru === 'oferte_sezon') { titlu.innerText = "Oferte"; desc.innerText = "Prețuri reduse"; }
+        else if(filtru === 'Precomanda') { titlu.innerText = "Precomandă"; desc.innerText = "Apariții viitoare"; }
+        else if(filtru === 'recomandari') { titlu.innerText = "Recomandările Librarului"; desc.innerText = "Selecții speciale."; }
+        else if(filtru === 'noutati') { titlu.innerText = "Noutăți"; desc.innerText = "Ultimele intrări în stoc."; }
+        else { titlu.innerText = filtru.charAt(0).toUpperCase() + filtru.slice(1); desc.innerText = "Categorie selectată"; }
     }
-
-    // Setare Titluri
-    if (titlu) {
-        if (filtru === 'cele_mai_citite') { titlu.innerText = "Cele mai citite"; desc.innerText = "Cărți de 5 stele."; }
-        else if (filtru === 'oferte_sezon') { titlu.innerText = "Oferte de Sezon"; desc.innerText = "Reduceri speciale."; }
-        else if (filtru === 'noutati') { titlu.innerText = "Noutăți"; desc.innerText = "Ultimele intrări."; }
-        else if (filtru === 'recomandari') { titlu.innerText = "Recomandările Librarului"; desc.innerText = "10 titluri alese special pentru tine."; }
-        else if (filtru === 'toate') { titlu.innerText = "Toate Cărțile"; desc.innerText = "Catalog complet."; }
-        else { titlu.innerText = filtru; desc.innerText = "Cărți din categoria " + filtru; }
-    }
+    
+    // Afișăm în bara de status
+    const filterText = document.getElementById('activeFilterText');
+    if(filterText) filterText.innerText = "Filtru activ: " + filtru;
 
     incarcaCarti(filtru);
 }
 
-// Fetch din Supabase (MODIFICAT PENTRU 10 RANDOM)
+// B. Filtrare Avansată (Din Modal - Slider, Checkbox-uri)
+async function aplicaFiltreAvansate() {
+    toggleFilterModal(); // Închidem fereastra
+    
+    // Luăm valorile din inputs
+    const maxPrice = document.getElementById('priceRange').value;
+    const checkedGenres = Array.from(document.querySelectorAll('.genre-check:checked')).map(cb => cb.value);
+    const isRomanian = document.getElementById('checkRoman').checked;
+    const isSale = document.getElementById('checkReducere').checked;
+    const isPreorder = document.getElementById('checkPrecomanda').checked;
+
+    // Loading UI
+    const container = document.getElementById('books-container');
+    container.innerHTML = '<p style="text-align:center; padding:40px; color:var(--gold-accent);"><i class="fas fa-spinner fa-spin"></i> Se aplică filtrele complexe...</p>';
+
+    document.getElementById('titlu-sectiune').innerText = "Rezultate Filtrare";
+    document.getElementById('descriere-sectiune').innerText = `Buget: ${maxPrice} Lei`;
+
+    // 1. Construim Query-ul Supabase
+    let query = clientSupabase.from('Carte').select('*').lte('pret', maxPrice);
+
+    // 2. Filtrare Genuri (OR Logic: Fantasy SAU Romance)
+    if (checkedGenres.length > 0) {
+        // Creează string de tipul "gen.ilike.%Fantasy%,gen.ilike.%Romance%"
+        const orConditions = checkedGenres.map(g => `gen.ilike.%${g}%`).join(',');
+        query = query.or(orConditions);
+    }
+
+    // 3. Filtre Boolean (AND Logic)
+    if (isRomanian) query = query.ilike('gen', '%roman%'); // Caută "roman" în gen (sau nationalitate dacă ai coloana)
+    if (isSale) query = query.not('pret_vechi', 'is', null);
+    if (isPreorder) query = query.ilike('gen', '%Precomanda%');
+
+    // Executăm
+    const { data, error } = await query;
+    
+    if (error) { 
+        console.error(error);
+        container.innerHTML = `<p style="text-align:center;">Eroare filtrare: ${error.message}</p>`;
+        return; 
+    }
+    
+    renderBooks(data, container);
+}
+
+// C. Fetch General (Logic pentru meniuri)
 async function incarcaCarti(filtru = 'recomandari') {
     const container = document.getElementById('books-container');
-    if (!container || !clientSupabase) return;
+    if(!container) return;
+    container.innerHTML = '<p style="text-align:center; padding:40px; color:var(--gold-accent);"><i class="fas fa-spinner fa-spin"></i> Se aduc cărțile...</p>';
 
     let query = clientSupabase.from('Carte').select('*');
 
-    // FILTRE SPECIALE
-    if (filtru === 'cele_mai_citite') {
-        query = query.gte('rating', 5);
-    } 
-    else if (filtru === 'oferte_sezon') {
-        query = query.not('pret_vechi', 'is', null);
-    }
-    else if (filtru === 'noutati') {
-        query = query.order('id', { ascending: false }).limit(8);
-    }
-    else if (filtru === 'precomanda') {
-        query = query.ilike('titlu', '%precomanda%');
-    }
-    else if (filtru === 'recomandari') {
-        // Luăm cărțile bune (rating >= 4) pentru a alege din ele
-        query = query.gte('rating', 4);
-    }
-    else if (filtru !== 'toate') {
-        // Căutare Generic (Genuri)
-        query = query.ilike('gen', `%${filtru}%`);
-    }
+    // Aplicăm logica în funcție de butonul apăsat
+    if (filtru === 'cele_mai_citite') query = query.gte('rating', 5);
+    else if (filtru === 'oferte_sezon') query = query.not('pret_vechi', 'is', null);
+    else if (filtru === 'noutati') query = query.order('id', { ascending: false }).limit(10);
+    else if (filtru === 'Precomanda') query = query.ilike('gen', '%Precomanda%'); // ilike ignoră majusculele
+    else if (filtru === 'recomandari') query = query.gte('rating', 4).limit(10); 
+    else if (filtru !== 'toate') query = query.ilike('gen', `%${filtru}%`);
 
-    const { data: carti, error } = await query;
+    const { data, error } = await query;
 
-    if (error) {
+    if(error) {
         console.error(error);
-        container.innerHTML = "<p style='color:white; text-align:center;'>Eroare conexiune.</p>";
+        container.innerHTML = `<p style="text-align:center;">Eroare conexiune: ${error.message}</p>`;
         return;
     }
 
-    // Procesare date (Sortare / Randomizare)
-    let cartiFinale = carti;
-
-    if (filtru === 'oferte_sezon') {
-        // Sortare după mărimea reducerii
-        cartiFinale.sort((a, b) => {
-            const rA = (a.pret_vechi - a.pret) / a.pret_vechi;
-            const rB = (b.pret_vechi - b.pret) / b.pret_vechi;
-            return rB - rA;
-        });
-    } 
-    else if (filtru === 'recomandari') {
-        // 1. Amestecăm lista (Random)
-        cartiFinale.sort(() => Math.random() - 0.5);
-        // 2. Păstrăm doar primele 10
-        cartiFinale = cartiFinale.slice(0, 10);
-    }
-
-    renderBooks(cartiFinale, container);
+    renderBooks(data, container);
 }
 
-// Căutare Live
+// D. Căutare Live (Titlu SAU Autor)
 async function cautaCarte(text) {
-    if(text.length < 3) return;
     const container = document.getElementById('books-container');
-    container.innerHTML = '<p style="color:white; text-align:center;">Căutare...</p>';
     
-    const { data: results } = await clientSupabase
-        .from('Carte') // Atentie la C mare
+    // Dacă e gol, resetăm la recomandări
+    if(text.length === 0) {
+        schimbaRaft('recomandari');
+        return;
+    }
+    
+    // Căutăm doar dacă scrie măcar 2 litere
+    if(text.length < 2) return;
+
+    container.innerHTML = '<p style="text-align:center; color:var(--gold-accent); padding:20px;">Caut...</p>';
+    
+    // Caută în 'titlu' SAU 'autor' folosind sintaxa OR din Supabase
+    const { data, error } = await clientSupabase
+        .from('Carte')
         .select('*')
-        .ilike('titlu', `%${text}%`);
-        
-    renderBooks(results, container);
-    document.getElementById('titlu-sectiune').innerText = `Rezultate: "${text}"`;
+        .or(`titlu.ilike.%${text}%,autor.ilike.%${text}%`);
+
+    if (error) { console.error(error); return; }
+    
+    document.getElementById('titlu-sectiune').innerText = `Rezultate pentru: "${text}"`;
+    renderBooks(data, container);
 }
 
-// Render HTML
+// ==========================================
+// 7. RENDER (Generare HTML)
+// ==========================================
+
 function renderBooks(lista, container) {
     container.innerHTML = '';
+    
     if (!lista || lista.length === 0) {
-        container.innerHTML = "<p style='color:#ccc; width:100%; text-align:center; padding:20px;'>Nu s-au găsit cărți.</p>";
+        container.innerHTML = `
+            <div class="no-books-msg">
+                <i class="fas fa-book-open" style="font-size:3rem; margin-bottom:20px; color:#D4AF37;"></i>
+                <p>Nu am găsit cărți pentru criteriile selectate.</p>
+                <button onclick="schimbaRaft('toate')" class="btn btn-outline" style="margin-top:20px;">Vezi toate cărțile</button>
+            </div>`;
         return;
     }
 
     lista.forEach(carte => {
+        // Logică Preț
         let pretHtml = `<span class="current-price">${carte.pret} Lei</span>`;
         let badgeHtml = '';
 
-        if (carte.pret_vechi && carte.pret_vechi > carte.pret) {
+        if (carte.pret_vechi > carte.pret) {
             const red = Math.round(((carte.pret_vechi - carte.pret) / carte.pret_vechi) * 100);
             pretHtml = `<span class="old-price">${carte.pret_vechi} Lei</span> <span class="current-price">${carte.pret} Lei</span>`;
             badgeHtml = `<span class="badge sale">-${red}%</span>`;
+        } else if (carte.gen && carte.gen.toLowerCase().includes('precomanda')) {
+            badgeHtml = `<span class="badge" style="background:var(--gold-accent); color:black;">Precomandă</span>`;
         } else if (carte.rating >= 5) {
             badgeHtml = `<span class="badge hot">TOP</span>`;
         }
 
-        // Stele
-        let stars = '';
-        const r = carte.rating || 0;
-        if(r >= 4) stars = `<div style="color:#D4AF37; font-size:0.8rem; margin-bottom:5px;"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>`;
-
-        const titluSafe = carte.titlu.replace(/'/g, "\\'");
-        const imgSafe = carte.imagine || 'https://via.placeholder.com/200x300';
+        // Siguranță date (dacă lipsesc imagini sau titluri)
+        const imgSafe = carte.imagine || 'https://via.placeholder.com/200x300?text=No+Cover';
+        const titluSafe = carte.titlu.replace(/'/g, "\\'"); // Escape la apostrof pentru JS
 
         container.innerHTML += `
             <div class="book-card">
                 ${badgeHtml}
-                <button class="fav-btn-card" onclick="adaugaLaFavorite(${carte.id}, '${titluSafe}', ${carte.pret}, '${imgSafe}')">
-                    <i class="far fa-heart"></i>
-                </button>
+                <button class="fav-btn-card" onclick="adaugaLaFavorite(${carte.id}, '${titluSafe}', ${carte.pret}, '${imgSafe}')"><i class="far fa-heart"></i></button>
                 <div class="book-img">
-                    <a href="detalii-carte.html?id=${carte.id}">
-                        <img src="${imgSafe}" alt="${carte.titlu}">
-                    </a>
+                    <a href="detalii-carte.html?id=${carte.id}"><img src="${imgSafe}" alt="Copertă ${carte.titlu}"></a>
                 </div>
                 <div class="book-info">
-                    ${stars}
                     <h3><a href="detalii-carte.html?id=${carte.id}">${carte.titlu}</a></h3>
-                    <p class="author">${carte.autor}</p>
+                    <p class="author">${carte.autor || 'Autor Necunoscut'}</p>
                     <div class="price-row">${pretHtml}</div>
-                    <button class="add-to-cart-btn" onclick="adaugaInCos(${carte.id}, '${titluSafe}', ${carte.pret}, '${imgSafe}')">
-                        Adaugă în coș
-                    </button>
+                    <button class="add-to-cart-btn" onclick="adaugaInCos(${carte.id}, '${titluSafe}', ${carte.pret}, '${imgSafe}')">Adaugă în coș</button>
                 </div>
-            </div>
-        `;
+            </div>`;
     });
 }

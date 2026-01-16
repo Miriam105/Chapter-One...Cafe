@@ -3,17 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catalog - One Chapter Cafe</title>
+    <title>Librărie - One Chapter Cafe</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
 </head>
 <body>
 
     <header class="forest-header">
         <div class="container header-grid">
             <div class="brand-area">
-                <a href="librarie.html">
-                    <img src="images/logo.png" alt="Logo One Chapter" class="main-logo" onerror="this.style.display='none'">
+                <a href="index.html">
+                    <img src="images/logo.png" alt="Logo One Chapter" class="main-logo" onerror="this.src='https://via.placeholder.com/150x60?text=One+Chapter'">
                 </a>
             </div>
             
@@ -36,17 +37,25 @@
     <nav class="forest-nav">
         <div class="container nav-flex">
             <button class="filter-toggle-btn" onclick="toggleSidebar()">
-                <i class="fas fa-bars"></i> Cărți & Categorii
+                <i class="fas fa-bars"></i> Categorii
             </button>
 
             <ul class="nav-links">
+                <li><a href="index.html">Acasă</a></li>
                 <li><a href="#" onclick="schimbaRaft('cele_mai_citite')">Cele mai citite</a></li>
-                <li><a href="#" onclick="schimbaRaft('oferte_sezon')">Oferte de Sezon</a></li>
+                <li><a href="#" onclick="schimbaRaft('oferte_sezon')">Oferte</a></li>
                 <li><a href="#" onclick="schimbaRaft('noutati')">Noutăți</a></li>
-                <li><a href="#" onclick="schimbaRaft('precomanda')">Precomandă</a></li>
+                <li><a href="#" onclick="schimbaRaft('Precomanda')">Precomandă</a></li>
             </ul>
         </div>
     </nav>
+
+    <div class="advanced-filter-bar container">
+        <button class="btn-filter-trigger" onclick="toggleFilterModal()">
+            <i class="fas fa-sliders-h"></i> Filtrare Avansată
+        </button>
+        <span class="active-filters-text" id="activeFilterText">Toate cărțile afișate</span>
+    </div>
 
     <div class="main-layout container">
         
@@ -55,11 +64,9 @@
                 <h3>Rafturi Virtuale</h3>
                 <button class="close-btn" onclick="toggleSidebar()">×</button>
             </div>
-
             <ul class="category-list">
                 <li><a href="#" onclick="schimbaRaft('recomandari')" class="active-cat">★ Recomandările Librarului</a></li>
                 <li><a href="#" onclick="schimbaRaft('toate')">Toate cărțile</a></li>
-                
                 <li><a href="#" onclick="schimbaRaft('Copii')">Cărți pentru Copii</a></li>
                 <li><a href="#" onclick="schimbaRaft('Clasici')">Clasici & Literatură</a></li>
                 <li><a href="#" onclick="schimbaRaft('Mister')">Mister & Thriller</a></li>
@@ -68,7 +75,6 @@
                 <li><a href="#" onclick="schimbaRaft('Romance')">Romance</a></li>
                 <li><a href="#" onclick="schimbaRaft('Horror')">Horror</a></li>
                 <li><a href="#" onclick="schimbaRaft('Arta')">Artă & Arhitectură</a></li>
-                <li><a href="#" onclick="schimbaRaft('Natura')">Grădinărit & Natură</a></li>
             </ul>
         </aside>
 
@@ -79,11 +85,57 @@
             </div>
 
             <div class="books-grid" id="books-container">
-                <p style="color: var(--cream-text); text-align: center; width: 100%; padding: 40px;">
-                    Se aduc cărțile din bibliotecă... <i class="fas fa-spinner fa-spin"></i>
+                <p style="text-align:center; padding:40px; color:var(--cream-text);">
+                    <i class="fas fa-spinner fa-spin"></i> Se încarcă biblioteca...
                 </p>
             </div>
         </main>
+    </div>
+
+    <div class="filter-modal-overlay" id="filterModal">
+        <div class="filter-modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-filter"></i> Filtrează Cărțile</h3>
+                <button onclick="toggleFilterModal()" class="close-modal">×</button>
+            </div>
+            
+            <div class="filter-body">
+                <div class="filter-group">
+                    <label>Buget Maxim: <span id="priceValue" style="color:var(--gold-accent); font-weight:bold;">150 Lei</span></label>
+                    <input type="range" min="10" max="300" value="150" class="price-slider" id="priceRange" oninput="document.getElementById('priceValue').innerText = this.value + ' Lei'">
+                    <div class="range-labels">
+                        <span>10 Lei</span>
+                        <span>300 Lei</span>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label>Genuri Preferate:</label>
+                    <div class="checkbox-grid">
+                        <label><input type="checkbox" value="Fantasy" class="genre-check"> Fantasy</label>
+                        <label><input type="checkbox" value="Romance" class="genre-check"> Romance</label>
+                        <label><input type="checkbox" value="Mister" class="genre-check"> Mister</label>
+                        <label><input type="checkbox" value="Clasici" class="genre-check"> Clasici</label>
+                        <label><input type="checkbox" value="Istoric" class="genre-check"> Istoric</label>
+                        <label><input type="checkbox" value="Copii" class="genre-check"> Copii</label>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label>Opțiuni Extra:</label>
+                    <div class="checkbox-list">
+                        <label><input type="checkbox" id="checkRoman"> Doar Autori Români</label>
+                        <label><input type="checkbox" id="checkReducere"> Doar la Reducere</label>
+                        <label><input type="checkbox" id="checkPrecomanda"> Include Precomandă</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="resetFiltre()">Resetează</button>
+                <button class="btn btn-primary" onclick="aplicaFiltreAvansate()">Aplică Filtrele</button>
+            </div>
+        </div>
     </div>
 
     <div class="cart-sidebar" id="cartSidebar">
@@ -92,21 +144,35 @@
             <button class="close-btn" onclick="toggleCart()">×</button>
         </div>
         <div class="cart-items" id="cartItemsContainer"></div>
+        
         <div class="cart-footer">
-            <div class="total-row"><span>Total:</span> <span id="cartTotal">0.00 Lei</span></div>
-            <button class="checkout-btn">Finalizează Comanda</button>
+            <div class="delivery-options">
+                <h4 style="color:var(--gold-accent); margin-bottom:10px;">Metoda de Livrare:</h4>
+                <div class="option-row">
+                    <input type="radio" id="delivery-home" name="delivery" value="home" checked onchange="updateCartUI()">
+                    <label for="delivery-home"><span>Livrare Curier</span><small>+15 RON</small></label>
+                </div>
+                <div class="option-row highlight-option">
+                    <input type="radio" id="delivery-store" name="delivery" value="store" onchange="updateCartUI()">
+                    <label for="delivery-store"><span>Ridicare Cafenea</span><small class="discount-tag">-10%</small></label>
+                </div>
+            </div>
+            <div class="divider" style="height:1px; background:rgba(255,255,255,0.1); margin:10px 0;"></div>
+            <div class="totals-area">
+                <div class="row"><span>Subtotal:</span><span id="cartTotal">0.00 Lei</span></div>
+                <div class="row"><span>Transport:</span><span id="shipping-cost">15.00 Lei</span></div>
+                <div class="row discount-row" id="discount-row" style="display:none; color:var(--gold-accent);"><span>Reducere:</span><span id="discount-amount">-0.00 Lei</span></div>
+                <div class="total-row-grand" style="margin-top:10px; font-size:1.3rem; color:var(--gold-accent); font-weight:bold; display:flex; justify-content:space-between;">
+                    <span>TOTAL:</span><span id="final-total">0.00 Lei</span>
+                </div>
+            </div>
+            <button class="checkout-btn" onclick="alert('Comanda a fost plasată!')">Finalizează Comanda</button>
         </div>
     </div>
 
     <div class="cart-sidebar" id="favSidebar">
-        <div class="cart-header">
-            <h2>Favorite <i class="fas fa-heart" style="color:#c0392b;"></i></h2>
-            <button class="close-btn" onclick="toggleFav()">×</button>
-        </div>
+        <div class="cart-header"><h2>Favorite <i class="fas fa-heart" style="color:#c0392b;"></i></h2><button class="close-btn" onclick="toggleFav()">×</button></div>
         <div class="cart-items" id="favItemsContainer"></div>
-        <div class="cart-footer">
-            <button class="checkout-btn" onclick="toggleFav()">Continuă Cumpărăturile</button>
-        </div>
     </div>
     
     <div class="overlay" id="overlay"></div>

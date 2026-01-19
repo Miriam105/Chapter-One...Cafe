@@ -2890,3 +2890,84 @@ footer#contact {
     from { opacity: 0; transform: translateY(-10px); }
     to { opacity: 1; transform: translateY(0); }
 }
+/* --- Modale Personalizate --- */
+.custom-modal {
+    display: none; /* Ascunse inițial */
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.7); /* Fundal întunecat */
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(5px);
+}
+
+.custom-modal.active {
+    display: flex; /* Apar când au clasa active */
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+    background: var(--bg-panel); /* Folosim culoarea ta de fundal */
+    border: 2px solid var(--gold-accent);
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    max-width: 350px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    position: relative;
+}
+
+.icon-circle {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    margin: 0 auto 20px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+}
+
+.icon-circle.success {
+    background: rgba(74, 222, 128, 0.2);
+    color: #4ade80;
+    border: 2px solid #4ade80;
+}
+
+.icon-circle.heart {
+    background: rgba(255, 99, 71, 0.2);
+    color: #ff6347;
+    border: 2px solid #ff6347;
+}
+
+.modal-content h3 {
+    color: var(--accent);
+    margin-bottom: 10px;
+    font-family: var(--font-head);
+}
+
+.modal-content p {
+    color: #ccc;
+    margin-bottom: 20px;
+}
+
+.btn-modal {
+    background: var(--gold-accent);
+    color: #000;
+    border: none;
+    padding: 10px 30px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn-modal:hover {
+    background: #fff;
+    transform: scale(1.05);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}

@@ -174,8 +174,8 @@
     <header class="forest-header">
         <div class="container header-grid">
             <div class="brand-area">
-                <a href="librarie.html">
-                    <img src="images/logo.png" alt="Logo One Chapter" class="main-logo" onerror="this.style.display='none'">
+                <a href="index.html">
+                    <img src="images/logo.png" alt="Logo One Chapter" class="main-logo" onerror="this.src='https://via.placeholder.com/150x60?text=One+Chapter'">
                 </a>
             </div>
             
@@ -197,7 +197,7 @@
 
     <nav class="forest-nav">
         <div class="container">
-            <a href="librarie.html" style="color: var(--gold-accent); font-weight: bold; font-size: 1rem;">
+            <a href="index.html" style="color: var(--gold-accent); font-weight: bold; font-size: 1rem;">
                 <i class="fas fa-arrow-left"></i> ÎNAPOI LA CATALOG
             </a>
         </div>
@@ -275,25 +275,43 @@
     
     <div class="overlay" id="overlay"></div>
 
+    <div id="modal-success-order" class="custom-modal">
+        <div class="modal-content">
+            <div class="icon-circle success">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <h3>Comandă Plasată!</h3>
+            <p>Îți mulțumim! Cărțile tale sunt pregătite.</p>
+            <button onclick="inchideModal('modal-success-order')" class="btn-modal">Super!</button>
+        </div>
+    </div>
+
+    <div id="modal-success-fav" class="custom-modal">
+        <div class="modal-content">
+            <div class="icon-circle heart">
+                <i class="fas fa-heart"></i>
+            </div>
+            <h3>Adăugat la Favorite</h3>
+            <p>Cartea a fost salvată în lista ta de dorințe.</p>
+            <button onclick="inchideModal('modal-success-fav')" class="btn-modal">Ok</button>
+        </div>
+    </div>
+
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <script src="script.js"></script>
 
     <script>
-        // NU mai declarăm supabaseUrl sau clientSupabase aici.
-        // Ele există deja global pentru că au fost create în script.js
-
-        // --- FUNCȚIA PRINCIPALĂ ---
+        // Logica de afișare a detaliilor cărții
         async function incarcaPaginaDetaliu() {
-            // Așteptăm puțin ca script.js să inițializeze clientul, just in case
+            // Verificăm dacă Supabase s-a încărcat
             if (!window.supabase || !clientSupabase) {
                 console.warn("Așteptare inițializare Supabase...");
                 setTimeout(incarcaPaginaDetaliu, 100); 
                 return;
             }
 
-            // Luăm ID-ul din link (ex: detalii-carte.html?id=5)
             const params = new URLSearchParams(window.location.search);
             const id = params.get('id');
 
@@ -302,7 +320,6 @@
                 return;
             }
 
-            // Cerem datele din tabelul 'Carte'
             const { data: carte, error } = await clientSupabase
                 .from('Carte') 
                 .select('*')
@@ -320,17 +337,13 @@
             }
 
             // --- AFIȘARE DATE ---
-            
-            // Ascundem loader-ul și arătăm produsul
             document.getElementById('loading-box').style.display = 'none';
             document.getElementById('product-content').style.display = 'grid';
 
-            // Imagine
             const imgSafe = carte.imagine || 'https://via.placeholder.com/350x500';
             const imgEl = document.getElementById('d-img');
             if(imgEl) imgEl.src = imgSafe;
             
-            // Texte
             document.getElementById('d-cat').innerText = "Raftul: " + (carte.gen || "General");
             document.getElementById('d-titlu').innerText = carte.titlu;
             document.getElementById('d-autor').innerText = "de " + carte.autor;
@@ -338,7 +351,6 @@
             document.getElementById('d-editura').innerText = carte.editura || "-";
             document.getElementById('d-gen').innerText = carte.gen || "-";
 
-            // Preț (Cu reducere sau fără)
             const pretBox = document.getElementById('d-price-box');
             if(carte.pret_vechi && carte.pret_vechi > carte.pret) {
                 pretBox.innerHTML = `
@@ -350,7 +362,6 @@
                 pretBox.innerHTML = `<span class="price-large">${carte.pret} Lei</span>`;
             }
 
-            // Rating (Stele)
             const ratingEl = document.getElementById('d-rating');
             const rating = carte.rating || 0;
             let stars = '';
@@ -361,34 +372,30 @@
             }
             ratingEl.innerHTML = stars + ` <span style="font-size:0.9rem; color:#aaa;">(${rating}/5)</span>`;
 
+            // --- LEGĂTURA CU SCRIPT.JS ---
+            const titluSafe = carte.titlu.replace(/'/g, "\\'");
 
-            // --- BUTOANE (COȘ & FAVORITE) ---
-            const titluSafe = carte.titlu.replace(/'/g, "\\'"); // Protecție pt apostrof
-
-            // Buton Coș
             const btnCart = document.getElementById('btn-add-cart');
             btnCart.onclick = function() {
+                // Apelează funcția globală care deschide coșul
                 if(typeof adaugaInCos === 'function') {
                     adaugaInCos(carte.id, titluSafe, carte.pret, imgSafe);
-                } else { alert("Eroare: Funcția de coș nu este încărcată."); }
+                }
             };
 
-            // Buton Favorite
             const btnFav = document.getElementById('btn-add-fav');
             btnFav.onclick = function() {
+                // Apelează funcția globală care deschide MODALA cu inimioară
                 if(typeof adaugaLaFavorite === 'function') {
                     adaugaLaFavorite(carte.id, titluSafe, carte.pret, imgSafe);
-                } else { alert("Eroare: Funcția de favorite nu este încărcată."); }
+                }
             };
         }
 
-        // Pornim funcția când pagina s-a încărcat
         window.addEventListener('DOMContentLoaded', () => {
             incarcaPaginaDetaliu();
-            // Actualizăm UI-ul coșului dacă există date în localStorage
             if(typeof updateCartUI === 'function') updateCartUI();
         });
-
     </script>
 </body>
 </html>

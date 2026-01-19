@@ -45,7 +45,12 @@
                 <li><a href="#" onclick="schimbaRaft('cele_mai_citite')">Cele mai citite</a></li>
                 <li><a href="#" onclick="schimbaRaft('oferte_sezon')">Oferte</a></li>
                 <li><a href="#" onclick="schimbaRaft('noutati')">Noutăți</a></li>
-                <li><a href="#" onclick="schimbaRaft('Precomanda')">Precomandă</a></li>
+                
+                <li><a href="#" onclick="veziComenzileMele()">Comandă</a></li>
+                
+                <li id="auth-li">
+                    <a href="login.html"><i class="fas fa-user"></i> Contul meu</a>
+                </li>
             </ul>
         </div>
     </nav>
@@ -56,12 +61,19 @@
         </button>
         <span class="active-filters-text" id="activeFilterText">Toate cărțile afișate</span>
     </div>
-    <div id="comenzi-container" class="container" style="display: none; padding: 40px 0;">
-    <h2 class="section-title" style="color: var(--gold-accent);">Comenzile Mele</h2>
-    <div id="lista-comenzi">
+
+    <div id="comenzi-container" class="container" style="display: none; padding: 40px 0; min-height: 60vh;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; border-bottom:1px solid var(--accent);">
+            <h2 style="color: var(--accent); font-family: var(--font-head);">Status Comenzi</h2>
+            <button onclick="ascundeComenzi()" class="btn btn-outline">
+                <i class="fas fa-arrow-left"></i> Înapoi la Cărți
+            </button>
         </div>
-    <button onclick="ascundeComenzi()" class="btn btn-outline" style="margin-top: 20px;">Înapoi la Cărți</button>
-</div>
+
+        <div id="lista-comenzi">
+            <p style="text-align:center; color: #aaa;">Se încarcă...</p>
+        </div>
+    </div>
 
     <div class="main-layout container">
         
@@ -172,7 +184,7 @@
                     <span>TOTAL:</span><span id="final-total">0.00 Lei</span>
                 </div>
             </div>
-            <button class="checkout-btn" onclick="alert('Comanda a fost plasată!')">Finalizează Comanda</button>
+            <button class="checkout-btn" onclick="finalizeazaComanda()">Finalizează Comanda</button>
         </div>
     </div>
 
@@ -184,6 +196,27 @@
     <div class="overlay" id="overlay"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <div id="modal-success-order" class="custom-modal">
+        <div class="modal-content">
+            <div class="icon-circle success">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <h3>Comandă Plasată!</h3>
+            <p>Îți mulțumim! Cărțile tale sunt pregătite.</p>
+            <button onclick="inchideModal('modal-success-order')" class="btn-modal">Super!</button>
+        </div>
+    </div>
+    
+    <div id="modal-success-fav" class="custom-modal">
+        <div class="modal-content">
+            <div class="icon-circle heart">
+                <i class="fas fa-heart"></i>
+            </div>
+            <h3>Adăugat la Favorite</h3>
+            <p>Cartea a fost salvată în lista ta de dorințe.</p>
+            <button onclick="inchideModal('modal-success-fav')" class="btn-modal">Ok</button>
+        </div>
+    </div>
     <script src="script.js"></script>
 </body>
 </html>

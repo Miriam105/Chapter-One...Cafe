@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - One Chapter Café</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="login-box">
+            <div class="text-center" style="margin-bottom: 30px;">
+                <h1 class="logo-text">One Chapter<span>...Café</span></h1>
+                <p>Intră în comunitatea cititorilor de cafea.</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchTab('login')">Autentificare</button>
+                <button class="auth-tab" onclick="switchTab('register')">Înregistrare</button>
+            </div>
+
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" required placeholder="email@exemplu.com">
+                </div>
+                <div class="form-group">
+                    <label>Parolă</label>
+                    <input type="password" id="loginPass" required placeholder="******">
+                </div>
+                <button type="submit" class="btn full-width">Intră în cont</button>
+            </form>
+
+            <form id="registerForm" class="auth-form" style="display: none;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nume</label>
+                        <input type="text" id="regNume" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Prenume</label>
+                        <input type="text" id="regPrenume" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Telefon</label>
+                    <input type="tel" id="regTel" placeholder="07xx xxx xxx">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="regEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Parolă</label>
+                    <input type="password" id="regPass" required>
+                </div>
+                <button type="submit" class="btn btn-outline full-width">Creează Cont</button>
+            </form>
+
+            <div class="divider">SAU</div>
+
+            <button onclick="visitGuest()" class="btn-guest">Vizitează ca Oaspete (Guest)</button>
+            <p id="errorMsg" style="color: var(--danger); text-align: center; margin-top: 10px;"></p>
+        </div>
+    </div>
+
+    <script src="script.js"></script> <script>
+        // Script simplu doar pentru schimbarea tab-urilor vizuale
+        function switchTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.forms['loginForm'].style.display = 'none';
+            document.forms['registerForm'].style.display = 'none';
+
+            if(tab === 'login') {
+                document.forms['loginForm'].style.display = 'flex';
+                document.querySelectorAll('.auth-tab')[0].classList.add('active');
+            } else {
+                document.forms['registerForm'].style.display = 'flex';
+                document.querySelectorAll('.auth-tab')[1].classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>
